@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="FR Verbs" />
+  <meta name="theme-color" content="#4f46e5" />
+  <title>French Conjugation & Audio Practice</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom subtle audio equalizer wave animation */
+    @keyframes eqBar {
+      0%, 100% { height: 6px; }
+      50% { height: 18px; }
+    }
+    .eq-bar-1 { animation: eqBar 0.6s ease-in-out infinite; }
+    .eq-bar-2 { animation: eqBar 0.6s ease-in-out 0.18s infinite; }
+    .eq-bar-3 { animation: eqBar 0.6s ease-in-out 0.35s infinite; }
+
+    /* Custom scrollbar for navigation drawer */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col selection:bg-brand-100 selection:text-brand-900">
+
+  <!-- Top Sticky Header -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <!-- Left: Drawer Toggle + Brand -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button
+          id="openDrawerBtn"
+          type="button"
+          aria-label="Open menu of pages"
+          class="p-2.5 rounded-xl text-slate-600 hover:text-brand-600 hover:bg-brand-50 active:scale-95 transition flex items-center gap-2 border border-slate-200/80 bg-white shadow-2xs"
+        >
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h12" />
+          </svg>
+          <span class="hidden sm:inline text-sm font-semibold">All Pages</span>
+        </button>
+
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-brand-600 text-white text-xs font-bold shrink-0">FR</span>
+            <h1 class="font-display font-bold text-sm sm:text-base text-slate-900 truncate">Conjugation & Audio</h1>
+          </div>
+          <p id="headerPageSubtitle" class="text-xs text-slate-500 truncate">Page 1 of 30 — Venir : Présent</p>
+        </div>
+      </div>
+
+      <!-- Right: Speed Toggle + Answer Sheet Quick Jump -->
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- iPhone Install Guide Button -->
+        <button
+          id="iosInstallBtn"
+          type="button"
+          title="Install on iPhone"
+          class="px-2.5 py-2 rounded-xl text-xs font-semibold border border-brand-200 bg-brand-50 hover:bg-brand-100 text-brand-700 transition flex items-center gap-1.5 active:scale-95"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+          </svg>
+          <span class="hidden md:inline">Install App</span>
+        </button>
+
+        <!-- Playback Speed Toggle -->
+        <button
+          id="speedToggleBtn"
+          type="button"
+          title="Toggle French Speech Speed"
+          class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition flex items-center gap-1.5 active:scale-95"
+        >
+          <svg class="w-4 h-4 text-brand-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z" />
+          </svg>
+          <span id="speedLabel">1.0x</span>
+        </button>
+
+        <!-- Direct Jump to Answer Sheet -->
+        <button
+          id="jumpAnswerSheetBtn"
+          type="button"
+          class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs transition flex items-center gap-1.5 active:scale-95"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span id="answerBtnText">Answer Sheet</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Subtle Progress Bar -->
+    <div class="w-full h-1 bg-slate-100">
+      <div id="progressBar" class="h-full bg-brand-600 transition-all duration-300" style="width: 3.33%"></div>
+    </div>
+  </header>
+
+  <!-- TTS Voice Status Notice Banner (Auto-updated via JS) -->
+  <div id="voiceBanner" class="hidden bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2 text-xs text-center">
+    <span id="voiceBannerText">Loading French (fr-FR) speech voice...</span>
+  </div>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <!-- Quick Verb & Tense Pill Bar (Desktop & Tablet quick switch) -->
+    <div class="mb-6 bg-white p-3 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0" id="verbQuickTabs">
+        <!-- Populated by JS -->
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <label for="pageSelect" class="sr-only">Jump to page</label>
+        <select
+          id="pageSelect"
+          class="w-full sm:w-auto text-xs sm:text-sm font-medium bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500"
+        >
+          <!-- Populated by JS -->
+        </select>
+      </div>
+    </div>
+
+    <!-- Dynamic Page Container -->
+    <div id="pageContainer" class="transition-opacity duration-200">
+      <!-- Rendered dynamically by JS -->
+    </div>
+  </main>
+
+  <!-- Bottom Sticky Pagination Footer -->
+  <footer class="sticky bottom-0 z-20 bg-white/95 backdrop-blur-md border-t border-slate-200 py-3 px-4 sm:px-6">
+    <div class="max-w-4xl mx-auto flex items-center justify-between gap-3">
+      <button
+        id="prevPageBtn"
+        type="button"
+        class="flex-1 sm:flex-initial sm:min-w-[140px] px-4 py-3 rounded-xl font-semibold text-sm border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none transition flex items-center justify-center gap-2 active:scale-95"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+        </svg>
+        <span>Previous</span>
+      </button>
+
+      <div class="text-center px-2">
+        <div id="footerPageCounter" class="text-xs sm:text-sm font-bold text-slate-800">Page 1 / 30</div>
+        <div class="hidden sm:block text-[11px] text-slate-400">Use ← / → arrow keys to turn pages</div>
+      </div>
+
+      <button
+        id="nextPageBtn"
+        type="button"
+        class="flex-1 sm:flex-initial sm:min-w-[140px] px-4 py-3 rounded-xl font-semibold text-sm bg-brand-600 hover:bg-brand-700 text-white disabled:opacity-40 disabled:pointer-events-none transition flex items-center justify-center gap-2 shadow-2xs active:scale-95"
+      >
+        <span>Next</span>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
+    </div>
+  </footer>
+
+  <!-- Slide-Over Navigation Drawer (All 25 Verb-Tense Pages + 5 Answer Sheet Pages) -->
+  <div id="drawerBackdrop" class="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-xs hidden opacity-0 transition-opacity duration-200"></div>
+  <aside
+    id="navDrawer"
+    aria-label="All Pages Navigation"
+    class="fixed inset-y-0 left-0 z-50 w-80 max-w-[88vw] bg-white shadow-2xl border-r border-slate-200 transform -translate-x-full transition-transform duration-250 ease-out flex flex-col"
+  >
+    <div class="p-4 border-b border-slate-200 flex items-center justify-between">
+      <div>
+        <h2 class="font-display font-bold text-base text-slate-900">Course Pages (30)</h2>
+        <p class="text-xs text-slate-500">25 Practice Pages + 5 Answer Sheets</p>
+      </div>
+      <button
+        id="closeDrawerBtn"
+        type="button"
+        aria-label="Close navigation menu"
+        class="p-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <div id="drawerContent" class="flex-1 overflow-y-auto p-4 space-y-5">
+      <!-- Populated dynamically by JS -->
+    </div>
+  </aside>
+
+  <!-- Toast / Non-blocking Message Box -->
+  <div
+    id="toastBox"
+    role="status"
+    class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"
+  ></div>
+
+  <!-- iPhone Installation Modal -->
+  <div id="iosModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-xl bg-brand-600 text-white font-display font-bold text-sm flex items-center justify-center">FR</span>
+          <div>
+            <h3 class="font-display font-bold text-base text-slate-900">Install on iPhone</h3>
+            <p class="text-xs text-slate-500">Add to your Home Screen via Safari</p>
+          </div>
+        </div>
+        <button id="closeIosModalBtn" type="button" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <ol class="space-y-3 text-sm text-slate-700 bg-slate-50 p-4 rounded-2xl border border-slate-200/80">
+        <li class="flex items-start gap-2.5">
+          <span class="w-5 h-5 rounded-full bg-brand-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
+          <span>Open this app's web link in <strong>Safari</strong> on your iPhone.</span>
+        </li>
+        <li class="flex items-start gap-2.5">
+          <span class="w-5 h-5 rounded-full bg-brand-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
+          <span>Tap the <strong>Share</strong> icon (square with an upward arrow) at the bottom of Safari.</span>
+        </li>
+        <li class="flex items-start gap-2.5">
+          <span class="w-5 h-5 rounded-full bg-brand-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
+          <span>Scroll down and tap <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>.</span>
+        </li>
+      </ol>
+
+      <button id="doneIosModalBtn" type="button" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm transition">
+        Got it
+      </button>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Complete dataset of 5 French verbs x 5 tenses x 6 sentences = 150 sentences
+     * plus accurate English translations for the Answer Sheet pages.
+     */
+    const VERB_DATA = [
+      {
+        id: 'venir',
+        verb: 'VENIR',
+        displayVerb: 'Venir',
+        meaning: 'to come',
+        auxiliary: 'passé composé avec être',
+        auxType: 'être',
+        tenses: [
+          {
+            id: 'present',
+            name: 'Présent',
+            sentences: [
+              { fr: 'Je viens de Paris.', en: 'I come from Paris. / I am coming from Paris.' },
+              { fr: 'Tu viens à la fête ?', en: 'Are you coming to the party?' },
+              { fr: 'Elle vient demain.', en: 'She is coming tomorrow.' },
+              { fr: 'Nous venons ensemble.', en: 'We are coming together.' },
+              { fr: 'Vous venez avec nous ?', en: 'Are you coming with us?' },
+              { fr: 'Ils viennent en train.', en: 'They are coming by train.' }
+            ]
+          },
+          {
+            id: 'imparfait',
+            name: 'Imparfait',
+            sentences: [
+              { fr: 'Je venais ici chaque été.', en: 'I used to come here every summer.' },
+              { fr: 'Tu venais toujours en retard.', en: 'You always used to come late.' },
+              { fr: 'Il venait me voir souvent.', en: 'He used to come see me often.' },
+              { fr: 'Nous venions à pied.', en: 'We used to come on foot.' },
+              { fr: 'Vous veniez tous les lundis.', en: 'You used to come every Monday.' },
+              { fr: 'Elles venaient de Lyon.', en: 'They came from Lyon. / They used to come from Lyon.' }
+            ]
+          },
+          {
+            id: 'futur',
+            name: 'Futur',
+            sentences: [
+              { fr: 'Je viendrai à huit heures.', en: "I will come at eight o'clock." },
+              { fr: 'Tu viendras avec ton frère.', en: 'You will come with your brother.' },
+              { fr: 'Elle viendra nous aider.', en: 'She will come to help us.' },
+              { fr: 'Nous viendrons samedi.', en: 'We will come on Saturday.' },
+              { fr: 'Vous viendrez en voiture ?', en: 'Will you come by car?' },
+              { fr: 'Ils viendront demain soir.', en: 'They will come tomorrow evening.' }
+            ]
+          },
+          {
+            id: 'subjonctif',
+            name: 'Subjonctif',
+            sentences: [
+              { fr: 'Il faut que je vienne tôt.', en: 'I have to come early. / It is necessary that I come early.' },
+              { fr: 'Je veux que tu viennes.', en: 'I want you to come.' },
+              { fr: "Il faut qu'elle vienne.", en: 'She needs to come. / It is necessary that she come.' },
+              { fr: 'Il faut que nous venions.', en: 'We need to come.' },
+              { fr: 'Je voudrais que vous veniez.', en: 'I would like you to come.' },
+              { fr: "Il est important qu'ils viennent.", en: 'It is important that they come.' }
+            ]
+          },
+          {
+            id: 'passe_compose',
+            name: 'Passé composé',
+            sentences: [
+              { fr: 'Je suis venu hier.', en: 'I came yesterday.' },
+              { fr: 'Tu es venu seul ?', en: 'Did you come alone?' },
+              { fr: 'Il est venu en retard.', en: 'He came late.' },
+              { fr: 'Nous sommes venus en bus.', en: 'We came by bus.' },
+              { fr: 'Vous êtes venus trop tard.', en: 'You came too late.' },
+              { fr: 'Ils sont venus ensemble.', en: 'They came together.' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'sortir',
+        verb: 'SORTIR',
+        displayVerb: 'Sortir',
+        meaning: 'to go out / leave',
+        auxiliary: 'passé composé avec être',
+        auxType: 'être',
+        tenses: [
+          {
+            id: 'present',
+            name: 'Présent',
+            sentences: [
+              { fr: 'Je sors ce soir.', en: 'I am going out tonight.' },
+              { fr: 'Tu sors avec tes amis ?', en: 'Are you going out with your friends?' },
+              { fr: 'Elle sort du cinéma.', en: 'She is coming out of the movie theater.' },
+              { fr: 'Nous sortons à midi.', en: 'We are going out at noon.' },
+              { fr: 'Vous sortez déjà ?', en: 'Are you leaving / going out already?' },
+              { fr: 'Ils sortent le chien.', en: 'They are taking the dog out.' }
+            ]
+          },
+          {
+            id: 'imparfait',
+            name: 'Imparfait',
+            sentences: [
+              { fr: 'Je sortais tous les week-ends.', en: 'I used to go out every weekend.' },
+              { fr: 'Tu sortais trop tard.', en: 'You used to go out too late.' },
+              { fr: "Il sortait de l'école à quatre heures.", en: "He used to leave school at four o'clock." },
+              { fr: 'Nous sortions souvent en ville.', en: 'We often went out into town.' },
+              { fr: 'Vous sortiez sans manteau.', en: 'You used to go out without a coat.' },
+              { fr: 'Elles sortaient ensemble.', en: 'They used to go out together.' }
+            ]
+          },
+          {
+            id: 'futur',
+            name: 'Futur',
+            sentences: [
+              { fr: 'Je sortirai après le dîner.', en: 'I will go out after dinner.' },
+              { fr: 'Tu sortiras quand tu auras fini.', en: 'You will go out when you have finished.' },
+              { fr: "Elle sortira de l'hôpital lundi.", en: 'She will leave the hospital on Monday.' },
+              { fr: 'Nous sortirons dimanche.', en: 'We will go out on Sunday.' },
+              { fr: 'Vous sortirez par la porte arrière.', en: 'You will exit through the back door.' },
+              { fr: 'Ils sortiront à minuit.', en: 'They will go out at midnight.' }
+            ]
+          },
+          {
+            id: 'subjonctif',
+            name: 'Subjonctif',
+            sentences: [
+              { fr: 'Il faut que je sorte maintenant.', en: 'I must go out now.' },
+              { fr: 'Je veux que tu sortes de là.', en: 'I want you to get out of there.' },
+              { fr: "Il faut qu'elle sorte du bain.", en: 'She needs to get out of the bath.' },
+              { fr: 'Il faut que nous sortions tôt.', en: 'We need to go out early.' },
+              { fr: 'Je voudrais que vous sortiez avec moi.', en: 'I would like you to go out with me.' },
+              { fr: "Il est possible qu'ils sortent ce soir.", en: 'It is possible that they will go out tonight.' }
+            ]
+          },
+          {
+            id: 'passe_compose',
+            name: 'Passé composé',
+            sentences: [
+              { fr: 'Je suis sorti hier soir.', en: 'I went out last night.' },
+              { fr: 'Tu es sorti sans moi ?', en: 'Did you go out without me?' },
+              { fr: 'Il est sorti à midi.', en: 'He went out at noon.' },
+              { fr: 'Nous sommes sortis à huit heures.', en: "We went out at eight o'clock." },
+              { fr: 'Vous êtes sortis trop vite.', en: 'You left / went out too fast.' },
+              { fr: 'Ils sont sortis ensemble.', en: 'They went out together.' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'rester',
+        verb: 'RESTER',
+        displayVerb: 'Rester',
+        meaning: 'to stay / remain',
+        auxiliary: 'passé composé avec être',
+        auxType: 'être',
+        tenses: [
+          {
+            id: 'present',
+            name: 'Présent',
+            sentences: [
+              { fr: 'Je reste à la maison.', en: 'I am staying at home.' },
+              { fr: 'Tu restes ici ?', en: 'Are you staying here?' },
+              { fr: 'Il reste dix minutes.', en: 'There are ten minutes left.' },
+              { fr: 'Nous restons calmes.', en: 'We remain / stay calm.' },
+              { fr: 'Vous restez dîner ?', en: 'Are you staying for dinner?' },
+              { fr: 'Elles restent chez leur tante.', en: "They are staying at their aunt's house." }
+            ]
+          },
+          {
+            id: 'imparfait',
+            name: 'Imparfait',
+            sentences: [
+              { fr: 'Je restais toujours tard au bureau.', en: 'I always stayed late at the office.' },
+              { fr: 'Tu restais seul le soir.', en: 'You used to stay alone in the evening.' },
+              { fr: 'Elle restait au lit le dimanche.', en: 'She used to stay in bed on Sundays.' },
+              { fr: 'Nous restions chez nos grands-parents.', en: "We used to stay at our grandparents' house." },
+              { fr: 'Vous restiez longtemps au café.', en: 'You used to stay at the café for a long time.' },
+              { fr: 'Ils restaient silencieux.', en: 'They remained silent.' }
+            ]
+          },
+          {
+            id: 'futur',
+            name: 'Futur',
+            sentences: [
+              { fr: 'Je resterai ici.', en: 'I will stay here.' },
+              { fr: 'Tu resteras avec nous.', en: 'You will stay with us.' },
+              { fr: 'Il restera à Paris.', en: 'He will stay in Paris.' },
+              { fr: 'Nous resterons une semaine.', en: 'We will stay for a week.' },
+              { fr: "Vous resterez à l'hôtel.", en: 'You will stay at the hotel.' },
+              { fr: "Elles resteront à l'école.", en: 'They will stay at school.' }
+            ]
+          },
+          {
+            id: 'subjonctif',
+            name: 'Subjonctif',
+            sentences: [
+              { fr: 'Il faut que je reste calme.', en: 'I must stay calm.' },
+              { fr: 'Je veux que tu restes avec moi.', en: 'I want you to stay with me.' },
+              { fr: "Il faut qu'elle reste au lit.", en: 'She needs to stay in bed.' },
+              { fr: 'Il faut que nous restions ici.', en: 'We must stay here.' },
+              { fr: 'Je voudrais que vous restiez dîner.', en: 'I would like you to stay for dinner.' },
+              { fr: "Il est important qu'ils restent prudents.", en: 'It is important that they remain careful.' }
+            ]
+          },
+          {
+            id: 'passe_compose',
+            name: 'Passé composé',
+            sentences: [
+              { fr: 'Je suis resté à la maison.', en: 'I stayed at home.' },
+              { fr: 'Tu es resté toute la journée ?', en: 'Did you stay all day?' },
+              { fr: 'Il est resté chez lui.', en: 'He stayed at home (his place).' },
+              { fr: 'Nous sommes restés ensemble.', en: 'We stayed together.' },
+              { fr: 'Vous êtes restés longtemps.', en: 'You stayed a long time.' },
+              { fr: 'Ils sont restés en France.', en: 'They stayed in France.' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'tenir',
+        verb: 'TENIR',
+        displayVerb: 'Tenir',
+        meaning: 'to hold / keep',
+        auxiliary: 'passé composé avec avoir',
+        auxType: 'avoir',
+        tenses: [
+          {
+            id: 'present',
+            name: 'Présent',
+            sentences: [
+              { fr: 'Je tiens ta main.', en: 'I am holding your hand.' },
+              { fr: 'Tu tiens bien ta promesse.', en: 'You keep your promise well.' },
+              { fr: 'Elle tient un livre.', en: 'She is holding a book.' },
+              { fr: 'Nous tenons à vous voir.', en: 'We are eager / really want to see you.' },
+              { fr: 'Vous tenez la porte ?', en: 'Are you holding the door?' },
+              { fr: 'Ils tiennent un café.', en: 'They run / own a café.' }
+            ]
+          },
+          {
+            id: 'imparfait',
+            name: 'Imparfait',
+            sentences: [
+              { fr: 'Je tenais la rampe.', en: 'I was holding the handrail.' },
+              { fr: 'Tu tenais toujours ta parole.', en: 'You always kept your word.' },
+              { fr: 'Il tenait un petit magasin.', en: 'He ran / owned a small shop.' },
+              { fr: 'Nous tenions beaucoup à ce projet.', en: 'We cared a lot about this project.' },
+              { fr: 'Vous teniez la corde.', en: 'You were holding the rope.' },
+              { fr: 'Elles tenaient leurs sacs.', en: 'They were holding their bags.' }
+            ]
+          },
+          {
+            id: 'futur',
+            name: 'Futur',
+            sentences: [
+              { fr: 'Je tiendrai ma promesse.', en: 'I will keep my promise.' },
+              { fr: 'Tu tiendras la porte ?', en: 'Will you hold the door?' },
+              { fr: 'Elle tiendra le livre.', en: 'She will hold the book.' },
+              { fr: 'Nous tiendrons bon.', en: 'We will hold on / stand firm.' },
+              { fr: 'Vous tiendrez la réunion ici.', en: 'You will hold the meeting here.' },
+              { fr: 'Ils tiendront leur parole.', en: 'They will keep their word.' }
+            ]
+          },
+          {
+            id: 'subjonctif',
+            name: 'Subjonctif',
+            sentences: [
+              { fr: 'Il faut que je tienne ma promesse.', en: 'I must keep my promise.' },
+              { fr: 'Je veux que tu tiennes la porte.', en: 'I want you to hold the door.' },
+              { fr: "Il faut qu'elle tienne le coup.", en: 'She needs to hold on / hang in there.' },
+              { fr: 'Il faut que nous tenions bon.', en: 'We need to hold firm / stand strong.' },
+              { fr: 'Je voudrais que vous teniez ce sac.', en: 'I would like you to hold this bag.' },
+              { fr: "Il est essentiel qu'ils tiennent leur parole.", en: 'It is essential that they keep their word.' }
+            ]
+          },
+          {
+            id: 'passe_compose',
+            name: 'Passé composé',
+            sentences: [
+              { fr: "J'ai tenu ma promesse.", en: 'I kept my promise.' },
+              { fr: 'Tu as tenu la porte.', en: 'You held the door.' },
+              { fr: 'Il a tenu le coup.', en: 'He held on / made it through.' },
+              { fr: 'Nous avons tenu bon.', en: 'We held firm / stood strong.' },
+              { fr: 'Vous avez tenu votre parole.', en: 'You kept your word.' },
+              { fr: 'Ils ont tenu la réunion.', en: 'They held the meeting.' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'savoir',
+        verb: 'SAVOIR',
+        displayVerb: 'Savoir',
+        meaning: 'to know',
+        auxiliary: 'passé composé avec avoir',
+        auxType: 'avoir',
+        tenses: [
+          {
+            id: 'present',
+            name: 'Présent',
+            sentences: [
+              { fr: 'Je sais la réponse.', en: 'I know the answer.' },
+              { fr: 'Tu sais nager ?', en: 'Do you know how to swim?' },
+              { fr: 'Elle sait parler français.', en: 'She knows how to speak French.' },
+              { fr: 'Nous savons où il habite.', en: 'We know where he lives.' },
+              { fr: 'Vous savez la vérité.', en: 'You know the truth.' },
+              { fr: 'Ils savent jouer du piano.', en: 'They know how to play the piano.' }
+            ]
+          },
+          {
+            id: 'imparfait',
+            name: 'Imparfait',
+            sentences: [
+              { fr: 'Je savais déjà la nouvelle.', en: 'I already knew the news.' },
+              { fr: 'Tu savais tout sur lui.', en: 'You knew everything about him.' },
+              { fr: 'Il savait conduire à dix-huit ans.', en: 'He knew how to drive at eighteen.' },
+              { fr: 'Nous savions la leçon.', en: 'We knew the lesson.' },
+              { fr: 'Vous saviez le secret.', en: 'You knew the secret.' },
+              { fr: 'Elles savaient danser.', en: 'They knew how to dance.' }
+            ]
+          },
+          {
+            id: 'futur',
+            name: 'Futur',
+            sentences: [
+              { fr: 'Je saurai la réponse demain.', en: 'I will know the answer tomorrow.' },
+              { fr: 'Tu sauras bientôt la vérité.', en: 'You will soon know the truth.' },
+              { fr: 'Elle saura le faire.', en: 'She will know how to do it.' },
+              { fr: 'Nous saurons quoi faire.', en: 'We will know what to do.' },
+              { fr: 'Vous saurez vous débrouiller.', en: 'You will know how to manage / get by.' },
+              { fr: 'Ils sauront la date lundi.', en: 'They will know the date on Monday.' }
+            ]
+          },
+          {
+            id: 'subjonctif',
+            name: 'Subjonctif',
+            sentences: [
+              { fr: 'Il faut que je sache la vérité.', en: 'I need to know the truth.' },
+              { fr: 'Je veux que tu saches ça.', en: 'I want you to know that.' },
+              { fr: "Il faut qu'elle sache nager.", en: 'She needs to know how to swim.' },
+              { fr: 'Il faut que nous sachions la date.', en: 'We need to know the date.' },
+              { fr: 'Je voudrais que vous sachiez la réponse.', en: 'I would like you to know the answer.' },
+              { fr: "Il est important qu'ils sachent la vérité.", en: 'It is important that they know the truth.' }
+            ]
+          },
+          {
+            id: 'passe_compose',
+            name: 'Passé composé',
+            sentences: [
+              { fr: "J'ai su la réponse hier.", en: 'I found out / knew the answer yesterday.' },
+              { fr: 'Tu as su quoi dire.', en: 'You knew what to say.' },
+              { fr: 'Il a su la nouvelle ce matin.', en: 'He found out the news this morning.' },
+              { fr: 'Nous avons su la vérité.', en: 'We found out / learned the truth.' },
+              { fr: 'Vous avez su vous débrouiller.', en: 'You knew how to manage / handled it well.' },
+              { fr: 'Ils ont su la date à temps.', en: 'They found out the date in time.' }
+            ]
+          }
+        ]
+      }
+    ];
+
+    /**
+     * Build flat array of 30 pages:
+     * Pages 0..24  -> 25 exercise pages (5 verbs x 5 tenses)
+     * Pages 25..29 -> 5 Answer Sheet pages (1 per verb, showing all 5 tenses + English translations)
+     */
+    const PAGES = [];
+
+    VERB_DATA.forEach((verbObj, vIdx) => {
+      verbObj.tenses.forEach((tenseObj, tIdx) => {
+        PAGES.push({
+          type: 'exercise',
+          pageNumber: PAGES.length + 1,
+          verbIndex: vIdx,
+          tenseIndex: tIdx,
+          verb: verbObj,
+          tense: tenseObj
+        });
+      });
+    });
+
+    VERB_DATA.forEach((verbObj, vIdx) => {
+      PAGES.push({
+        type: 'answer',
+        pageNumber: PAGES.length + 1,
+        verbIndex: vIdx,
+        verb: verbObj
+      });
+    });
+
+    // Application State
+    const state = {
+      currentPageIndex: 0,
+      speechRate: 1.0,
+      activeSentenceKey: null, // e.g., "0-0-2" (verbIdx-tenseIdx-sentenceIdx)
+      isPlayingAll: false,
+      playAllCancelToken: 0,
+      frenchVoice: null,
+      voicesChecked: false
+    };
+
+    // DOM References
+    const pageContainer = document.getElementById('pageContainer');
+    const headerPageSubtitle = document.getElementById('headerPageSubtitle');
+    const footerPageCounter = document.getElementById('footerPageCounter');
+    const progressBar = document.getElementById('progressBar');
+    const prevPageBtn = document.getElementById('prevPageBtn');
+    const nextPageBtn = document.getElementById('nextPageBtn');
+    const speedToggleBtn = document.getElementById('speedToggleBtn');
+    const speedLabel = document.getElementById('speedLabel');
+    const jumpAnswerSheetBtn = document.getElementById('jumpAnswerSheetBtn');
+    const answerBtnText = document.getElementById('answerBtnText');
+    const verbQuickTabs = document.getElementById('verbQuickTabs');
+    const pageSelect = document.getElementById('pageSelect');
+    const openDrawerBtn = document.getElementById('openDrawerBtn');
+    const closeDrawerBtn = document.getElementById('closeDrawerBtn');
+    const drawerBackdrop = document.getElementById('drawerBackdrop');
+    const navDrawer = document.getElementById('navDrawer');
+    const drawerContent = document.getElementById('drawerContent');
+    const voiceBanner = document.getElementById('voiceBanner');
+    const voiceBannerText = document.getElementById('voiceBannerText');
+    const toastBox = document.getElementById('toastBox');
+
+    /**
+     * Show non-blocking toast notification
+     */
+    let toastTimeout = null;
+    function showToast(message) {
+      toastBox.textContent = message;
+      toastBox.classList.remove('opacity-0');
+      toastBox.classList.add('opacity-100');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toastBox.classList.remove('opacity-100');
+        toastBox.classList.add('opacity-0');
+      }, 2400);
+    }
+
+    /**
+     * Initialize & select best French TTS voice (fr-FR preferred, then any fr-*)
+     */
+    function loadFrenchVoice() {
+      if (!('speechSynthesis' in window)) {
+        voiceBanner.classList.remove('hidden');
+        voiceBannerText.textContent = 'Text-to-speech is not supported in this browser.';
+        return;
+      }
+
+      const voices = window.speechSynthesis.getVoices();
+      if (!voices || voices.length === 0) {
+        if (!state.voicesChecked) {
+          voiceBanner.classList.remove('hidden');
+          voiceBannerText.textContent = 'Loading French (fr-FR) voices...';
+        }
+        return;
+      }
+
+      state.voicesChecked = true;
+      // Prefer high-quality fr-FR voices
+      const frFRVoices = voices.filter(v => v.lang && v.lang.toLowerCase().replace('_', '-') === 'fr-fr');
+      const anyFrVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('fr'));
+
+      const preferred =
+        frFRVoices.find(v => /google|thomas|amelie|audrey|aurelie|natural|premium/i.test(v.name)) ||
+        frFRVoices[0] ||
+        anyFrVoices[0] ||
+        null;
+
+      state.frenchVoice = preferred;
+
+      if (preferred) {
+        voiceBanner.classList.add('hidden');
+      } else {
+        voiceBanner.classList.remove('hidden');
+        voiceBannerText.textContent = 'No dedicated French voice detected; using default browser voice with fr-FR pronunciation.';
+      }
+    }
+
+    if ('speechSynthesis' in window) {
+      loadFrenchVoice();
+      window.speechSynthesis.onvoiceschanged = loadFrenchVoice;
+    }
+
+    /**
+     * Stop any ongoing speech playback cleanly
+     */
+    function stopSpeech() {
+      state.playAllCancelToken++;
+      state.isPlayingAll = false;
+      state.activeSentenceKey = null;
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      updatePlayingVisuals();
+    }
+
+    /**
+     * Speak a single French sentence with visual highlight feedback
+     * Returns a Promise that resolves when speech finishes or is cancelled.
+     */
+    function speakSentence(text, sentenceKey) {
+      return new Promise((resolve) => {
+        if (!('speechSynthesis' in window)) {
+          showToast('Speech synthesis unavailable in this browser.');
+          resolve();
+          return;
+        }
+
+        // Cancel existing utterance
+        window.speechSynthesis.cancel();
+
+        state.activeSentenceKey = sentenceKey;
+        updatePlayingVisuals();
+
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'fr-FR';
+        if (state.frenchVoice) {
+          utterance.voice = state.frenchVoice;
+        }
+        utterance.rate = state.speechRate;
+        utterance.pitch = 1.0;
+
+        let finished = false;
+        const finish = () => {
+          if (finished) return;
+          finished = true;
+          if (state.activeSentenceKey === sentenceKey) {
+            state.activeSentenceKey = null;
+            updatePlayingVisuals();
+          }
+          resolve();
+        };
+
+        utterance.onend = finish;
+        utterance.onerror = finish;
+
+        // Safety fallback timeout in case browser TTS stalls
+        const maxDurationMs = Math.max(4000, text.length * 140 * (1 / state.speechRate));
+        setTimeout(finish, maxDurationMs);
+
+        window.speechSynthesis.speak(utterance);
+      });
+    }
+
+    /**
+     * Play all 6 sentences on the current exercise page sequentially
+     */
+    async function playAllOnCurrentPage() {
+      const page = PAGES[state.currentPageIndex];
+      if (page.type !== 'exercise') return;
+
+      if (state.isPlayingAll) {
+        stopSpeech();
+        return;
+      }
+
+      stopSpeech();
+      state.isPlayingAll = true;
+      const token = ++state.playAllCancelToken;
+      updatePlayAllButtonUI();
+
+      for (let i = 0; i < page.tense.sentences.length; i++) {
+        if (token !== state.playAllCancelToken) break;
+        const key = `${page.verbIndex}-${page.tenseIndex}-${i}`;
+        await speakSentence(page.tense.sentences[i].fr, key);
+        if (token !== state.playAllCancelToken) break;
+        // Brief natural pause between sentences
+        await new Promise(r => setTimeout(r, 380));
+      }
+
+      if (token === state.playAllCancelToken) {
+        state.isPlayingAll = false;
+        state.activeSentenceKey = null;
+        updatePlayingVisuals();
+      }
+    }
+
+    /**
+     * Update active highlight & equalizer indicators across rendered sentence cards
+     */
+    function updatePlayingVisuals() {
+      const cards = document.querySelectorAll('[data-sentence-key]');
+      cards.forEach(card => {
+        const key = card.getAttribute('data-sentence-key');
+        const isPlaying = key === state.activeSentenceKey;
+        const eq = card.querySelector('.eq-indicator');
+        const speaker = card.querySelector('.speaker-icon');
+
+        if (isPlaying) {
+          card.classList.add('ring-2', 'ring-brand-500', 'bg-brand-50/70', 'border-brand-300');
+          card.classList.remove('bg-white', 'border-slate-200/90');
+          if (eq) eq.classList.remove('hidden');
+          if (speaker) speaker.classList.add('hidden');
+        } else {
+          card.classList.remove('ring-2', 'ring-brand-500', 'bg-brand-50/70', 'border-brand-300');
+          card.classList.add('bg-white', 'border-slate-200/90');
+          if (eq) eq.classList.add('hidden');
+          if (speaker) speaker.classList.remove('hidden');
+        }
+      });
+
+      updatePlayAllButtonUI();
+    }
+
+    function updatePlayAllButtonUI() {
+      const btn = document.getElementById('playAllPageBtn');
+      if (!btn) return;
+      if (state.isPlayingAll) {
+        btn.innerHTML = `
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+            <rect x="6" y="6" width="12" height="12" rx="2" />
+          </svg>
+          <span>Stop Audio</span>
+        `;
+        btn.classList.remove('bg-brand-600', 'hover:bg-brand-700');
+        btn.classList.add('bg-rose-600', 'hover:bg-rose-700');
+      } else {
+        btn.innerHTML = `
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M8 5v14l11-7z" />
+          </svg>
+          <span>Play All (6)</span>
+        `;
+        btn.classList.remove('bg-rose-600', 'hover:bg-rose-700');
+        btn.classList.add('bg-brand-600', 'hover:bg-brand-700');
+      }
+    }
+
+    /**
+     * Build Quick Verb Tabs & Select Dropdown
+     */
+    function buildNavigationControls() {
+      // Quick Verb Pills
+      verbQuickTabs.innerHTML = VERB_DATA.map((v, idx) => `
+        <button
+          type="button"
+          data-verb-tab="${idx}"
+          class="px-3 py-1.5 rounded-xl text-xs font-bold tracking-wide transition shrink-0 border"
+        >
+          ${idx + 1}. ${v.verb}
+        </button>
+      `).join('');
+
+      verbQuickTabs.querySelectorAll('[data-verb-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const vIdx = Number(btn.getAttribute('data-verb-tab'));
+          const currentPage = PAGES[state.currentPageIndex];
+          if (currentPage.type === 'answer') {
+            goToPage(25 + vIdx);
+          } else {
+            // Keep same tense index on the chosen verb
+            goToPage(vIdx * 5 + currentPage.tenseIndex);
+          }
+        });
+      });
+
+      // Dropdown options for all 30 pages
+      let optionsHtml = '<optgroup label="Practice Pages (1–25)">';
+      PAGES.forEach((p, idx) => {
+        if (p.type === 'exercise') {
+          optionsHtml += `<option value="${idx}">Page ${p.pageNumber} — ${p.verb.displayVerb} : ${p.tense.name}</option>`;
+        }
+      });
+      optionsHtml += '</optgroup><optgroup label="Answer Sheets (26–30)">';
+      PAGES.forEach((p, idx) => {
+        if (p.type === 'answer') {
+          optionsHtml += `<option value="${idx}">Page ${p.pageNumber} — Answer Sheet: ${p.verb.displayVerb}</option>`;
+        }
+      });
+      optionsHtml += '</optgroup>';
+      pageSelect.innerHTML = optionsHtml;
+
+      pageSelect.addEventListener('change', (e) => {
+        goToPage(Number(e.target.value));
+      });
+
+      // Populate Slide-over Drawer
+      let drawerHtml = '';
+      VERB_DATA.forEach((v, vIdx) => {
+        const auxBadgeClass = v.auxType === 'être'
+          ? 'bg-amber-100 text-amber-800 border-amber-200'
+          : 'bg-sky-100 text-sky-800 border-sky-200';
+
+        drawerHtml += `
+          <div class="rounded-2xl border border-slate-200/90 bg-slate-50/60 p-3">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-display font-bold text-sm text-slate-900">${vIdx + 1}. ${v.verb}</span>
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ${auxBadgeClass}">avec ${v.auxType}</span>
+            </div>
+            <div class="grid grid-cols-1 gap-1">
+              ${v.tenses.map((t, tIdx) => {
+                const pIdx = vIdx * 5 + tIdx;
+                return `
+                  <button
+                    type="button"
+                    data-drawer-page="${pIdx}"
+                    class="w-full text-left px-3 py-2 rounded-xl text-xs font-medium flex items-center justify-between transition"
+                  >
+                    <span>${t.name}</span>
+                    <span class="text-[11px] opacity-70">P.${pIdx + 1}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      });
+
+      // Answer Sheet Section in Drawer
+      drawerHtml += `
+        <div class="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-3">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-display font-bold text-sm text-emerald-950">Answer Sheets (English)</span>
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">150 items</span>
+          </div>
+          <div class="grid grid-cols-1 gap-1">
+            ${VERB_DATA.map((v, vIdx) => {
+              const pIdx = 25 + vIdx;
+              return `
+                <button
+                  type="button"
+                  data-drawer-page="${pIdx}"
+                  class="w-full text-left px-3 py-2 rounded-xl text-xs font-medium flex items-center justify-between transition"
+                >
+                  <span>${v.displayVerb} — Translations</span>
+                  <span class="text-[11px] opacity-70">P.${pIdx + 1}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+
+      drawerContent.innerHTML = drawerHtml;
+
+      drawerContent.querySelectorAll('[data-drawer-page]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetIdx = Number(btn.getAttribute('data-drawer-page'));
+          closeDrawer();
+          goToPage(targetIdx);
+        });
+      });
+    }
+
+    /**
+     * Render Current Page (Exercise Page 1–25 or Answer Sheet Page 26–30)
+     */
+    function renderCurrentPage() {
+      const page = PAGES[state.currentPageIndex];
+      const total = PAGES.length;
+
+      // Update Header & Footer Metadata
+      if (page.type === 'exercise') {
+        headerPageSubtitle.textContent = `Page ${page.pageNumber} of ${total} — ${page.verb.displayVerb} : ${page.tense.name}`;
+        answerBtnText.textContent = 'Answer Sheet';
+        jumpAnswerSheetBtn.classList.remove('bg-slate-800', 'hover:bg-slate-900');
+        jumpAnswerSheetBtn.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
+      } else {
+        headerPageSubtitle.textContent = `Page ${page.pageNumber} of ${total} — Answer Sheet : ${page.verb.displayVerb}`;
+        answerBtnText.textContent = 'Back to Practice';
+        jumpAnswerSheetBtn.classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
+        jumpAnswerSheetBtn.classList.add('bg-slate-800', 'hover:bg-slate-900');
+      }
+
+      footerPageCounter.textContent = `Page ${page.pageNumber} of ${total}`;
+      progressBar.style.width = `${((state.currentPageIndex + 1) / total) * 100}%`;
+      prevPageBtn.disabled = state.currentPageIndex === 0;
+      nextPageBtn.disabled = state.currentPageIndex === total - 1;
+      pageSelect.value = String(state.currentPageIndex);
+
+      // Update Quick Verb Tabs active state
+      verbQuickTabs.querySelectorAll('[data-verb-tab]').forEach(btn => {
+        const idx = Number(btn.getAttribute('data-verb-tab'));
+        if (idx === page.verbIndex) {
+          btn.classList.add('bg-brand-600', 'text-white', 'border-brand-600', 'shadow-2xs');
+          btn.classList.remove('bg-slate-50', 'text-slate-600', 'border-slate-200', 'hover:bg-slate-100');
+        } else {
+          btn.classList.remove('bg-brand-600', 'text-white', 'border-brand-600', 'shadow-2xs');
+          btn.classList.add('bg-slate-50', 'text-slate-600', 'border-slate-200', 'hover:bg-slate-100');
+        }
+      });
+
+      // Update Drawer active highlight
+      drawerContent.querySelectorAll('[data-drawer-page]').forEach(btn => {
+        const pIdx = Number(btn.getAttribute('data-drawer-page'));
+        if (pIdx === state.currentPageIndex) {
+          btn.classList.add('bg-brand-600', 'text-white', 'font-semibold');
+          btn.classList.remove('text-slate-700', 'hover:bg-white');
+        } else {
+          btn.classList.remove('bg-brand-600', 'text-white', 'font-semibold');
+          btn.classList.add('text-slate-700', 'hover:bg-white');
+        }
+      });
+
+      if (page.type === 'exercise') {
+        renderExercisePage(page);
+      } else {
+        renderAnswerSheetPage(page);
+      }
+    }
+
+    /**
+     * Render one of the 25 Verb-Tense Exercise Pages
+     */
+    function renderExercisePage(page) {
+      const { verb, tense, verbIndex, tenseIndex } = page;
+      const auxBadgeClasses = verb.auxType === 'être'
+        ? 'bg-amber-50 text-amber-800 border-amber-200'
+        : 'bg-sky-50 text-sky-800 border-sky-200';
+
+      const tensePillsHtml = verb.tenses.map((t, tIdx) => {
+        const isCurrent = tIdx === tenseIndex;
+        return `
+          <button
+            type="button"
+            data-tense-pill="${tIdx}"
+            class="px-3 py-1.5 rounded-xl text-xs font-semibold transition border ${
+              isCurrent
+                ? 'bg-slate-900 text-white border-slate-900 shadow-2xs'
+                : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'
+            }"
+          >
+            ${t.name}
+          </button>
+        `;
+      }).join('');
+
+      const sentencesHtml = tense.sentences.map((item, sIdx) => {
+        const sentenceKey = `${verbIndex}-${tenseIndex}-${sIdx}`;
+        return `
+          <button
+            type="button"
+            data-sentence-key="${sentenceKey}"
+            data-sentence-text="${item.fr.replace(/"/g, '&quot;')}"
+            class="group w-full text-left p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 hover:border-brand-300 hover:shadow-md transition-all duration-150 flex items-center justify-between gap-4 active:scale-[0.99]"
+          >
+            <div class="flex items-center gap-3.5 sm:gap-4 min-w-0">
+              <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-100 group-hover:bg-brand-100 text-slate-700 group-hover:text-brand-700 font-display font-bold text-sm flex items-center justify-center shrink-0 transition">
+                ${sIdx + 1}
+              </span>
+              <span class="text-base sm:text-lg font-medium text-slate-900 leading-snug">
+                ${item.fr}
+              </span>
+            </div>
+
+            <!-- Speaker / Equalizer Icon -->
+            <div class="w-10 h-10 rounded-xl bg-brand-50 group-hover:bg-brand-600 text-brand-600 group-hover:text-white flex items-center justify-center shrink-0 transition">
+              <svg class="speaker-icon w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
+              </svg>
+              <div class="eq-indicator hidden flex items-end justify-center gap-1 h-5">
+                <span class="w-1 bg-current rounded-full eq-bar-1"></span>
+                <span class="w-1 bg-current rounded-full eq-bar-2"></span>
+                <span class="w-1 bg-current rounded-full eq-bar-3"></span>
+              </div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      pageContainer.innerHTML = `
+        <section class="space-y-6">
+          <!-- Verb & Tense Header Card -->
+          <div class="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200/90 shadow-xs">
+            <div class="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <div class="flex flex-wrap items-center gap-2.5 mb-2">
+                  <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700">
+                    Verb ${verbIndex + 1} of 5
+                  </span>
+                  <span class="text-xs font-semibold px-2.5 py-1 rounded-lg border ${auxBadgeClasses}">
+                    ${verb.auxiliary}
+                  </span>
+                </div>
+                <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                  ${verb.verb} <span class="text-slate-400 font-semibold text-lg sm:text-xl">(${verb.meaning})</span>
+                </h2>
+              </div>
+
+              <!-- Play All Button -->
+              <button
+                id="playAllPageBtn"
+                type="button"
+                class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold shadow-2xs transition flex items-center gap-2 active:scale-95"
+              >
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+                <span>Play All (6)</span>
+              </button>
+            </div>
+
+            <!-- Current Tense Banner & Tense Switcher -->
+            <div class="mt-5 pt-5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 block">Current Tense</span>
+                <span class="font-display text-xl sm:text-2xl font-bold text-brand-700">${tense.name}</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                ${tensePillsHtml}
+              </div>
+            </div>
+          </div>
+
+          <!-- Instruction Prompt -->
+          <div class="flex items-center justify-between px-1">
+            <p class="text-xs sm:text-sm text-slate-500 flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-brand-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+              </svg>
+              <span>Tap any sentence to hear French pronunciation</span>
+            </p>
+            <button
+              type="button"
+              id="viewVerbAnswersLink"
+              class="text-xs font-semibold text-emerald-700 hover:text-emerald-800 underline underline-offset-2"
+            >
+              See ${verb.displayVerb} translations →
+            </button>
+          </div>
+
+          <!-- 6 Numbered Sentence Cards -->
+          <div class="space-y-3">
+            ${sentencesHtml}
+          </div>
+        </section>
+      `;
+
+      // Attach listeners for sentence cards
+      pageContainer.querySelectorAll('[data-sentence-key]').forEach(card => {
+        card.addEventListener('click', () => {
+          state.playAllCancelToken++;
+          state.isPlayingAll = false;
+          const key = card.getAttribute('data-sentence-key');
+          const text = card.getAttribute('data-sentence-text');
+          speakSentence(text, key);
+        });
+      });
+
+      // Play All button listener
+      const playAllBtn = document.getElementById('playAllPageBtn');
+      if (playAllBtn) {
+        playAllBtn.addEventListener('click', playAllOnCurrentPage);
+      }
+
+      // Tense pill listeners
+      pageContainer.querySelectorAll('[data-tense-pill]').forEach(pill => {
+        pill.addEventListener('click', () => {
+          const tIdx = Number(pill.getAttribute('data-tense-pill'));
+          goToPage(verbIndex * 5 + tIdx);
+        });
+      });
+
+      // Direct link to this verb's answer sheet page
+      const viewAnsLink = document.getElementById('viewVerbAnswersLink');
+      if (viewAnsLink) {
+        viewAnsLink.addEventListener('click', () => {
+          goToPage(25 + verbIndex);
+        });
+      }
+    }
+
+    /**
+     * Render one of the 5 Answer Sheet Pages (Pages 26–30)
+     */
+    function renderAnswerSheetPage(page) {
+      const { verb, verbIndex } = page;
+
+      const answerPageTabs = VERB_DATA.map((v, idx) => {
+        const isCurrent = idx === verbIndex;
+        return `
+          <button
+            type="button"
+            data-ans-verb-tab="${idx}"
+            class="px-3 py-1.5 rounded-xl text-xs font-semibold transition border ${
+              isCurrent
+                ? 'bg-emerald-700 text-white border-emerald-700 shadow-2xs'
+                : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'
+            }"
+          >
+            P.${26 + idx}: ${v.displayVerb}
+          </button>
+        `;
+      }).join('');
+
+      const tenseBlocksHtml = verb.tenses.map((tense, tIdx) => {
+        const rowsHtml = tense.sentences.map((item, sIdx) => {
+          const sentenceKey = `${verbIndex}-${tIdx}-${sIdx}`;
+          return `
+            <button
+              type="button"
+              data-sentence-key="${sentenceKey}"
+              data-sentence-text="${item.fr.replace(/"/g, '&quot;')}"
+              class="group w-full text-left p-3.5 sm:p-4 rounded-xl bg-white border border-slate-200/90 hover:border-emerald-400 hover:shadow-xs transition flex items-start sm:items-center justify-between gap-3"
+            >
+              <div class="flex items-start sm:items-center gap-3 min-w-0">
+                <span class="w-6 h-6 rounded-lg bg-emerald-50 text-emerald-800 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 sm:mt-0">
+                  ${sIdx + 1}
+                </span>
+                <div class="min-w-0">
+                  <p class="font-semibold text-sm sm:text-base text-slate-900">${item.fr}</p>
+                  <p class="text-xs sm:text-sm text-slate-600 mt-0.5">${item.en}</p>
+                </div>
+              </div>
+
+              <div class="w-8 h-8 rounded-lg bg-slate-100 group-hover:bg-emerald-600 text-slate-600 group-hover:text-white flex items-center justify-center shrink-0 transition">
+                <svg class="speaker-icon w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07" />
+                </svg>
+                <div class="eq-indicator hidden flex items-end justify-center gap-0.5 h-4">
+                  <span class="w-0.5 bg-current rounded-full eq-bar-1"></span>
+                  <span class="w-0.5 bg-current rounded-full eq-bar-2"></span>
+                  <span class="w-0.5 bg-current rounded-full eq-bar-3"></span>
+                </div>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <div class="bg-slate-100/70 rounded-2xl p-4 sm:p-5 border border-slate-200/80 space-y-2.5">
+            <div class="flex items-center justify-between mb-1">
+              <h3 class="font-display font-bold text-base sm:text-lg text-slate-900">
+                ${tense.name}
+              </h3>
+              <button
+                type="button"
+                data-goto-exercise="${verbIndex * 5 + tIdx}"
+                class="text-xs font-semibold text-brand-600 hover:text-brand-800"
+              >
+                Practice Page ${verbIndex * 5 + tIdx + 1} →
+              </button>
+            </div>
+            <div class="space-y-2">
+              ${rowsHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      pageContainer.innerHTML = `
+        <section class="space-y-6">
+          <!-- Answer Sheet Header Card -->
+          <div class="bg-gradient-to-br from-emerald-50 to-white rounded-3xl p-5 sm:p-7 border border-emerald-200/90 shadow-xs">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-emerald-600 text-white">
+                Answer Sheet • Part ${verbIndex + 1} of 5
+              </span>
+              <span class="text-xs font-medium text-emerald-900">
+                ${verb.auxiliary}
+              </span>
+            </div>
+            <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900">
+              ${verb.verb} — English Translations
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">
+              All 30 sentences for <strong>${verb.displayVerb}</strong> across all 5 tenses. Tap any row to listen to the French audio.
+            </p>
+
+            <!-- Answer Sheet Sub-page Switcher -->
+            <div class="mt-4 pt-4 border-t border-emerald-200/70 flex flex-wrap gap-1.5">
+              ${answerPageTabs}
+            </div>
+          </div>
+
+          <!-- 5 Tenses Grouped -->
+          <div class="space-y-5">
+            ${tenseBlocksHtml}
+          </div>
+        </section>
+      `;
+
+      // Audio playback listeners
+      pageContainer.querySelectorAll('[data-sentence-key]').forEach(card => {
+        card.addEventListener('click', () => {
+          stopSpeech();
+          const key = card.getAttribute('data-sentence-key');
+          const text = card.getAttribute('data-sentence-text');
+          speakSentence(text, key);
+        });
+      });
+
+      // Answer sheet verb tab listeners
+      pageContainer.querySelectorAll('[data-ans-verb-tab]').forEach(tab => {
+        tab.addEventListener('click', () => {
+          const idx = Number(tab.getAttribute('data-ans-verb-tab'));
+          goToPage(25 + idx);
+        });
+      });
+
+      // Jump back to specific exercise page
+      pageContainer.querySelectorAll('[data-goto-exercise]').forEach(link => {
+        link.addEventListener('click', () => {
+          const pIdx = Number(link.getAttribute('data-goto-exercise'));
+          goToPage(pIdx);
+        });
+      });
+    }
+
+    /**
+     * Navigate to a specific page index (0..29)
+     */
+    function goToPage(index) {
+      if (index < 0 || index >= PAGES.length) return;
+      stopSpeech();
+      state.currentPageIndex = index;
+      renderCurrentPage();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /**
+     * Drawer Open/Close Controls
+     */
+    function openDrawer() {
+      drawerBackdrop.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        drawerBackdrop.classList.remove('opacity-0');
+        drawerBackdrop.classList.add('opacity-100');
+        navDrawer.classList.remove('-translate-x-full');
+      });
+    }
+
+    function closeDrawer() {
+      drawerBackdrop.classList.remove('opacity-100');
+      drawerBackdrop.classList.add('opacity-0');
+      navDrawer.classList.add('-translate-x-full');
+      setTimeout(() => {
+        drawerBackdrop.classList.add('hidden');
+      }, 220);
+    }
+
+    // Event Listeners
+    prevPageBtn.addEventListener('click', () => goToPage(state.currentPageIndex - 1));
+    nextPageBtn.addEventListener('click', () => goToPage(state.currentPageIndex + 1));
+
+    // iOS Install Guide Modal Listeners & Dynamic Apple Touch Icon
+    const iosInstallBtn = document.getElementById('iosInstallBtn');
+    const iosModal = document.getElementById('iosModal');
+    const closeIosModalBtn = document.getElementById('closeIosModalBtn');
+    const doneIosModalBtn = document.getElementById('doneIosModalBtn');
+
+    function toggleIosModal(show) {
+      if (show) {
+        iosModal.classList.remove('hidden');
+        iosModal.classList.add('flex');
+      } else {
+        iosModal.classList.add('hidden');
+        iosModal.classList.remove('flex');
+      }
+    }
+
+    iosInstallBtn.addEventListener('click', () => toggleIosModal(true));
+    closeIosModalBtn.addEventListener('click', () => toggleIosModal(false));
+    doneIosModalBtn.addEventListener('click', () => toggleIosModal(false));
+    iosModal.addEventListener('click', (e) => {
+      if (e.target === iosModal) toggleIosModal(false);
+    });
+
+    // Generate clean Home Screen app icon dynamically for iOS Safari
+    (function generateAppleTouchIcon() {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 180;
+        canvas.height = 180;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#4f46e5';
+        ctx.fillRect(0, 0, 180, 180);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 72px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('FR', 90, 94);
+        const link = document.createElement('link');
+        link.rel = 'apple-touch-icon';
+        link.href = canvas.toDataURL('image/png');
+        document.head.appendChild(link);
+      } catch (err) {
+        // Ignore if canvas export is restricted
+      }
+    })();
+
+    speedToggleBtn.addEventListener('click', () => {
+      state.speechRate = state.speechRate === 1.0 ? 0.75 : 1.0;
+      speedLabel.textContent = state.speechRate === 1.0 ? '1.0x' : '0.75x';
+      showToast(`Audio speed set to ${state.speechRate === 1.0 ? 'Normal (1.0x)' : 'Slow (0.75x)'}`);
+    });
+
+    jumpAnswerSheetBtn.addEventListener('click', () => {
+      const currentPage = PAGES[state.currentPageIndex];
+      if (currentPage.type === 'answer') {
+        // Return to the first tense of that verb
+        goToPage(currentPage.verbIndex * 5);
+      } else {
+        // Jump directly to the Answer Sheet for the current verb
+        goToPage(25 + currentPage.verbIndex);
+      }
+    });
+
+    openDrawerBtn.addEventListener('click', openDrawer);
+    closeDrawerBtn.addEventListener('click', closeDrawer);
+    drawerBackdrop.addEventListener('click', closeDrawer);
+
+    // Keyboard navigation (Left/Right arrows & Escape)
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT') return;
+      if (e.key === 'Escape') {
+        closeDrawer();
+        stopSpeech();
+      } else if (e.key === 'ArrowRight') {
+        goToPage(state.currentPageIndex + 1);
+      } else if (e.key === 'ArrowLeft') {
+        goToPage(state.currentPageIndex - 1);
+      }
+    });
+
+    // Initialize Application
+    buildNavigationControls();
+    renderCurrentPage();
+  </script>
+</body>
+</html>
